@@ -51,6 +51,9 @@ dependencies:
   shared_preferences: ^2.5.3
   cached_network_image: any
   audio_service: any
+  web_socket_channel: ^3.0.3
+  firebase_messaging: any
+  flutter_local_notifications: any
 
 dev_dependencies:
   flutter_test:

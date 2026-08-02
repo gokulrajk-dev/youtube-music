@@ -10,7 +10,7 @@ dependencies {
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:34.9.0"))
 
-
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // TODO: Add the dependencies for Firebase products you want to use
     // When using the BoM, don't specify versions in Firebase dependencies
     // https://firebase.google.com/docs/android/setup#available-libraries
@@ -18,12 +18,14 @@ dependencies {
 
 android {
     namespace = "com.example.youtube_music"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 35
+//    compileSdk = flutter.compileSdkVersion
 //    ndkVersion = flutter.ndkVersion
     ndkVersion = "25.1.8937393"
 
 
     compileOptions {
+        coreLibraryDesugaringEnabled true
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }

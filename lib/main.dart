@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:youtube_music/route/app_route.dart';
 import 'package:youtube_music/services/audio_helper/audio_helper.dart';
 import 'package:youtube_music/services/auth_service.dart';
+import 'package:youtube_music/services/notification_service/notification_service.dart';
 
 import 'firebase_options.dart';
 
@@ -19,6 +20,8 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await FirebaseNotificationService().initialize();
   await dotenv.load(fileName: '.env');
   await Auth_service.hasTokenValid();
   audioHandler = await AudioService.init(

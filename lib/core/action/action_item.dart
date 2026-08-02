@@ -21,8 +21,6 @@ class ActionItem {
   });
 }
 
-// this is for dynamic change the top of the bottom sheet
-
 class BottomSheetHeader {
   final String title;
   final String coverImage;

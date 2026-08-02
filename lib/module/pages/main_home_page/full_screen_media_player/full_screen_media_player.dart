@@ -924,12 +924,11 @@ class _List_songState extends State<List_song> {
                                         color: Colors.white),
                                   ),
                                   onDismissed: (_) {
-                                    //todo use the issongfilter to switch queue and recomemntation song
+                                    //todo use the isSongFilter to switch queue and recommendation song
                                     current_song.dismissQueue(index,true);
                                   },
                                   key: ValueKey(
                                       'dismiss_${songss.id}_${index}_${songss.hashCode}'),
-                                  // key: UniqueKey(),
                                   child: Container(
                                     clipBehavior: Clip.hardEdge,
                                     decoration: BoxDecoration(),
@@ -987,7 +986,6 @@ class _List_songState extends State<List_song> {
                                                           EntityType.song,
                                                       entity: songss,
                                                       page: PageContext.queue,
-                                                      // songIndex: index,
                                                       isOwner: false,
                                                       isSaved: false));
                                             }),

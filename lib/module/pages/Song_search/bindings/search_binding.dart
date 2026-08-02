@@ -4,7 +4,6 @@ import 'package:youtube_music/module/pages/Song_search/controllers/search_contro
 class SearchSongBinding extends Bindings {
   @override
   void dependencies() {
-    // fenix: true → controller survives tab switches and is recreated on demand
     Get.lazyPut<Search_Controller>(() => Search_Controller(), fenix: true);
   }
 }

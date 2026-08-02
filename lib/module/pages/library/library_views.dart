@@ -193,7 +193,7 @@ class _Library_ViewsState extends State<Library_Views> {
             Obx(
               () => library_controller.current_library_index.value == 0
                   ? Positioned(
-                      bottom: 90,
+                      bottom: 180,
                       right: 20,
                       child: FloatingActionButton(
                         backgroundColor: Colors.white,

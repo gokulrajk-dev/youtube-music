@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:get/get.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:youtube_music/data/data_module/genre.dart';
 import 'package:youtube_music/data/user_respository/genre_respository.dart';
 import 'package:youtube_music/data/user_respository/song_respository.dart';
@@ -16,11 +19,59 @@ class get_all_song_controller extends base_controller {
   final RxList<Song> songs = <Song>[].obs;
   final RxList<Genre> genres = <Genre>[].obs;
 
+  late WebSocketChannel channel;
+
   @override
   void onInit() async {
+    super.onInit();
     await get_all_songs();
     await get_all_Genre();
-    super.onInit();
+    connectSocket();
+  }
+
+  void connectSocket() {
+    channel = WebSocketChannel.connect(Uri.parse(
+        "wss://familiar-undefined-enjoyably.ngrok-free.dev/ws/songs/"));
+    listenSocket();
+  }
+
+  void listenSocket() {
+    channel.stream.listen((event) {
+      print("raw socket: $event");
+      final Map<String, dynamic> data = jsonDecode(event);
+
+      print("PARSED : $data");
+
+      // if (data['action'] == 'create') {
+      //   final Song song = Song.fromJson(data["data"]);
+      //
+      //   songs.insert(0, song);
+      // }
+      final Song song = Song.fromJson(data["data"]);
+      switch (data['action']) {
+        case "create":
+          songs.insert(0, song);
+          break;
+        case "delete":
+          print("delete: ${data['delete_data']}");
+          songs.removeWhere((songss) => songss.id == data['delete_data'],);
+          break;
+        case "update":
+          final index = songs.indexWhere((s)=> s.id==song.id);
+
+          if(index !=-1){
+            songs[index]=song;
+          }
+          break;
+      }
+    },
+        onDone: () {
+          Get.snackbar("done", "socket Closed");
+        },
+        onError: (e) {
+          Get.snackbar("error", e.toString());
+        }
+    );
   }
 
   Future<void> get_all_songs() async {
@@ -87,11 +138,8 @@ class get_current_song extends base_controller {
     }
   }
 
-  Future<void> playNext(
-    List<Song> song,
-    int index,
-      [bool isSongFilter=false]
-  ) async {
+  Future<void> playNext(List<Song> song, int index,
+      [bool isSongFilter = false]) async {
     if (queue.isEmpty) {
       autoSongType(song, 0);
       Future.delayed(const Duration(milliseconds: 500), () {
@@ -120,11 +168,11 @@ class get_current_song extends base_controller {
 
     //todo use the issongfilter to switch queue and recomemntation song
 
-    if(isSongFilter){
+    if (isSongFilter) {
       final full_screen_media_player_controller music_player =
-          Get.find<full_screen_media_player_controller>();
+      Get.find<full_screen_media_player_controller>();
       music_player.songsFilter.removeWhere(
-        (element) => element.id == song.first.id,
+            (element) => element.id == song.first.id,
       );
       music_player.songsFilter.refresh();
     }
@@ -135,19 +183,18 @@ class get_current_song extends base_controller {
     showGlobalMessage("${song.first.title} will play next");
   }
 
-  void autoplayNextDataType(dynamic songId, int index,[bool isSongfilter=false]) {
+  void autoplayNextDataType(dynamic songId, int index,
+      [bool isSongfilter = false]) {
     if (songId is Song) {
-      playNext([songId], index,isSongfilter);
+      playNext([songId], index, isSongfilter);
     } else if (songId is List<Song>) {
-      playNext(
-        songId,
-        index,isSongfilter
-      );
+      playNext(songId, index, isSongfilter);
     }
   }
+
   //todo use the issongfilter to switch queue and recomemntation song
-  void dismissQueue(int index,[isSongFilter =false]) async {
-    if(isSongFilter){
+  void dismissQueue(int index, [isSongFilter = false]) async {
+    if (isSongFilter) {
       final full_screen_media_player_controller music_player =
       Get.find<full_screen_media_player_controller>();
       music_player.songsFilter.removeAt(index);
@@ -198,7 +245,7 @@ class get_current_song extends base_controller {
       get_isloading(true);
       noerror();
       current_song.value =
-          await song_repository.retrive_user_pick_song(CurrentSongId);
+      await song_repository.retrive_user_pick_song(CurrentSongId);
     } catch (e) {
       get_error(e.toString());
     } finally {
@@ -226,17 +273,7 @@ class get_current_song extends base_controller {
       queue.refresh();
     }
     int currentSong =
-        queue.indexWhere((song) => song.id == current_song.value!.id);
+    queue.indexWhere((song) => song.id == current_song.value!.id);
     currentIndex.value = currentSong;
   }
-
-// todo after the project almost done
-// Future<void> update_song_count(int songCount) async{
-//
-//   current_song.update((like){
-//     if(like!=null) {
-//       like.likesCount = songCount;
-//     }
-//   });
-// }
 }
