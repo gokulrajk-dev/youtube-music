@@ -7,19 +7,20 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:youtube_music/data/user_respository/user_respository.dart';
-
 import 'package:youtube_music/module/pages/home/controllers/user_data_controller.dart';
 import 'package:youtube_music/module/pages/playlist_page/playlist_controller.dart';
-
 import 'package:youtube_music/route/app_route.dart';
 import 'package:youtube_music/services/Token_Service.dart';
 import 'package:youtube_music/services/auth_service.dart';
 
+import '../../../services/notification_service/notification_service.dart';
 import '../like_page/like_controller.dart';
 
 class auth_google_login extends GetxController {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final User_Respository user_respository = User_Respository();
+  final FirebaseNotificationService notificationService =
+      FirebaseNotificationService();
 
   // final GoogleSignIn _googleSignIn = GoogleSignIn();
   final GoogleSignIn _googleSignIn = GoogleSignIn(
@@ -110,9 +111,11 @@ class auth_google_login extends GetxController {
       final data = await user_respository.get_new_login(idtoken!);
 
       final newAccess = data['access'];
+      print("token credential : $newAccess");
       final newRefresh = data['refresh'];
 
-      await Token_service.set_access_refresh_token(newAccess,newRefresh);
+      await Token_service.set_access_refresh_token(newAccess, newRefresh);
+
       Auth_service.isAuthenticate = true;
       Get.offAllNamed(App_route.main_home_pages);
     } catch (e) {
@@ -121,22 +124,37 @@ class auth_google_login extends GetxController {
     }
   }
 
-  Future<void> Switch_google_Account() async{
+  // Future<void> ftokenPost() async {
+  //   final token = await notificationService.getFCMToken();
+  //
+  //   print("token empt or not $token");
+  //
+  //   if (token != null) {
+  //     final status = await user_respository.postFcmToken(token);
+  //
+  //     if (status == 200) {
+  //       print("FCM Token saved successfully");
+  //     }
+  //   }
+  // }
+
+  Future<void> Switch_google_Account() async {
     _googleSignIn.signOut();
-    final google_user= await _googleSignIn.signIn();
-    if(google_user==null) return;
+    final google_user = await _googleSignIn.signIn();
+    if (google_user == null) return;
     final google_auth = await google_user.authentication;
     final idtokon = google_auth.idToken;
 
     final data = await user_respository.get_new_login(idtokon!);
 
-    final new_access =  data['access'];
+    final new_access = data['access'];
     final new_refresh = data['refresh'];
 
     await Token_service.set_access_refresh_token(new_access, new_refresh);
     final user_details_controller user = Get.find<user_details_controller>();
     final Like_Controller like = Get.find<Like_Controller>();
-    final Playlist_Controller playlist_controller = Get.find<Playlist_Controller>();
+    final Playlist_Controller playlist_controller =
+        Get.find<Playlist_Controller>();
     await user.fetch_user();
     await like.get_current_user_like_songs();
     await playlist_controller.show_user_playlist();
@@ -171,7 +189,6 @@ class auth_google_login extends GetxController {
       // print('new tokens always false ${response.body}');
 
       if (response.statusCode != 200) {
-
         return false;
       }
       final data = jsonDecode(response.body);
@@ -179,7 +196,6 @@ class auth_google_login extends GetxController {
       await _storage.write(key: 'refresh', value: data['refresh']);
       return true;
     } catch (e) {
-
       return false;
     }
   }

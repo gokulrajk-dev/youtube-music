@@ -12,6 +12,9 @@ class Api_Endpoint {
   static const post_histroy = '/songs_app/listen_history_views_post/';
   static const get_artist = '/songs_app/artist_views/';
   static const get_genre = '/songs_app/genre_views/';
+  static const post_fcm_token = '/notification/fcm-token/';
+  static const quick_song = '/songs_app/demo_recommantation_song/';
+
 
   // search api
   static String search_Song(String search) {

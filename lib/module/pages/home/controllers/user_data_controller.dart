@@ -3,6 +3,7 @@ import 'package:youtube_music/core/base/base_controller.dart';
 
 import '../../../../data/data_module/user_details.dart';
 import '../../../../data/user_respository/user_respository.dart';
+import '../../../../services/notification_service/notification_service.dart';
 
 class user_details_controller extends base_controller {
   final user = Rxn<UserDetails>();

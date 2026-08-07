@@ -43,6 +43,9 @@ class _Profile_ViewsState extends State<Profile_Views> {
     Feature(icon: Icons.help_outline,
         text: 'Help and Feedback',
         g: App_route.home_pages),
+    Feature(icon: Icons.logout,
+        text: 'logout',),
+
   ];
 
   @override
@@ -125,6 +128,9 @@ class _Profile_ViewsState extends State<Profile_Views> {
                     if (wid.text == 'Switch Account') {
                       k.Switch_google_Account();
                       return;
+                    }
+                    if(wid.text =="logout"){
+                      k.signOut();
                     }
 
                     Get.toNamed(wid.g,id: 4);

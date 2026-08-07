@@ -9,7 +9,7 @@ class Song_Repository{
   final dio=Dio_Private_Client().dio;
 
   Future<List<Song>> get_all_song() async{
-    final response = await dio.get(Api_Endpoint.get_song);
+    final response = await dio.get(Api_Endpoint.quick_song);
 
     final List data = response.data;
     return data.map((e)=>Song.fromJson(e)).toList();
@@ -25,6 +25,13 @@ class Song_Repository{
     final List data = response.data;
     return data.map((e)=>Song.fromJson(e)).toList();
   }
+
+  // recommentation song
+  // Future<List<Song>> quick_Song()async{
+  //   final response = await dio.get(Api_Endpoint.quick_song);
+  //   List data = response.data;
+  //   return data.map((e)=> Song.fromJson(e)).toList();
+  // }
 
   Future<List<Song>> Song_Filter([String language='',String genre=''])async{
     final response = await dio.get(Api_Endpoint.songFilter(language,genre));

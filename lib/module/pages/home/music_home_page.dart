@@ -664,6 +664,7 @@ import 'package:youtube_music/module/pages/Artist/artist_controller.dart';
 import 'package:youtube_music/module/pages/home/controllers/user_data_controller.dart';
 import 'package:youtube_music/route/app_route.dart';
 
+import '../../../services/notification_service/notification_service.dart';
 import '../globle_bottom_sheet/globle_bottom_sheet_views.dart';
 import '../like_page/like_controller.dart';
 import '../main_home_page/main_home_page_controller.dart';
@@ -696,6 +697,16 @@ class _home_pageState extends State<home_page> {
   final Artist_Controller artist_song = Get.find<Artist_Controller>();
 
   @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) {
+        FirebaseNotificationService().initialize();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
@@ -705,6 +716,7 @@ class _home_pageState extends State<home_page> {
           displacement: 100,
           backgroundColor: _kCard,
           onRefresh: () async {
+            controller_song.connectSocket();
             await main_home.refreshHome([
               controller.fetch_user(),
               controller_song.get_all_songs(),
@@ -741,7 +753,7 @@ class _home_pageState extends State<home_page> {
                 leadingWidth: 60,
                 floating: true,
                 actions: [
-                  IconButton(
+                 IconButton(
                     onPressed: () {
                       Get.toNamed(App_route.history_page, id: 1);
                     },

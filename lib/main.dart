@@ -21,7 +21,6 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  await FirebaseNotificationService().initialize();
   await dotenv.load(fileName: '.env');
   await Auth_service.hasTokenValid();
   audioHandler = await AudioService.init(
@@ -34,7 +33,6 @@ void main() async {
         notificationColor: Colors.red,
       )
   );
-
   Get.put(audioHandler);
   runApp(const demo());
 }
