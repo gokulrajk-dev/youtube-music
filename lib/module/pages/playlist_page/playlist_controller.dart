@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:youtube_music/core/base/base_controller.dart';
 import 'package:youtube_music/data/data_module/playlist.dart';
 import 'package:youtube_music/data/user_respository/user_playlist_respository.dart';
@@ -14,6 +15,35 @@ class Playlist_Controller extends base_controller {
   final UserPlaylistCrud playlistCrud = UserPlaylistCrud();
   final isPublic = true.obs;
   final main_page = Get.find<Main_Home_Page_Controller>();
+  final isEditing = false.obs;
+  final ImagePicker picker = ImagePicker();
+
+  void isEditOrNot() {
+    isEditing.value = !isEditing.value;
+  }
+
+  Future<void> imagePicker(String source) async {
+    final XFile? image = await picker.pickImage(
+      source: source== "gallery" ?ImageSource.gallery:ImageSource.camera,
+    );
+
+    if (image != null) {
+      final result = await userPlaylistCrud.updateUserPlaylistPhoto(
+        user_playlist_song.value!.id,
+        image,
+      );
+
+      if (result?.statusCode == 200) {
+        user_playlist_song.value = Playlist.fromJson(result!.data);
+        final index = user_playlist.indexWhere((e)=> e.id == user_playlist_song.value!.id,);
+        user_playlist[index] = user_playlist_song.value!;
+        Get.snackbar(
+          "Message",
+          "Playlist image updated successfully",
+        );
+      }
+    }
+  }
 
   Future<void> show_user_playlist() async {
     try {
@@ -63,12 +93,29 @@ class Playlist_Controller extends base_controller {
     }
   }
 
+  Future<void> update_Playlist_details(int id, String playListName,
+      String description, bool isPublic) async {
+    try {
+      final result = await playlistCrud.updateUserPlaylist(
+          id, playListName, description, isPublic);
+      if (result!.statusCode == 200) {
+        user_playlist_song.value = Playlist.fromJson(result.data);
+        final index = user_playlist.indexWhere((e)=> e.id == user_playlist_song.value!.id,);
+        user_playlist[index] = user_playlist_song.value!;
+        Get.snackbar("message", "playlist data update");
+      }
+    } catch (e) {
+      print("update playlist : ${e.toString()}");
+    }
+  }
+
   Future<void> deleteExistPlaylist(int playlistId, int index) async {
     final status = await playlistCrud.deleteUserPlaylist(playlistId);
     if (status == 204) {
-      var playlist=user_playlist.removeAt(index);
+      var playlist = user_playlist.removeAt(index);
       user_playlist.refresh();
-      showGlobalMessage("${playlist.playlistName} playlist delete successfully");
+      showGlobalMessage(
+          "${playlist.playlistName} playlist delete successfully");
     }
   }
 
@@ -88,8 +135,7 @@ class Playlist_Controller extends base_controller {
       String action) async {
     if (songId is int) {
       await addedSongToPlaylist(playlistId, [songId], action);
-    }
-    else if (songId is List<int>) {
+    } else if (songId is List<int>) {
       await addedSongToPlaylist(playlistId, songId, action);
     }
   }

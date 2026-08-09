@@ -27,28 +27,14 @@ class SearchViewsState extends State<SearchViews>
   final Search_Controller _controller = Get.find<Search_Controller>();
   final Main_Home_Page_Controller main = Get.find<Main_Home_Page_Controller>();
 
-  // ─── Lifecycle ───────────────────────────────────────────────────────────
-
   @override
   void initState() {
     super.initState();
 
     _textController = TextEditingController();
-    // main.focusNode = FocusNode();
-    // ✅ KEY FIX — Do NOT call requestFocus() here or in initState directly.
-    // IndexedStack keeps all tabs alive. If we focus here, the keyboard pops
-    // even when this tab is not visible.
-    //
-    // Instead, we only request focus when THIS widget is actually navigated
-    // to and the frame is fully settled. We detect that via RouteAware below,
-    // or by listening to when the user taps the search tab (handled in
-    // MainHomePage via _onTabChanged callback — see MainHomePage fix).
-    //
-    // If this page is opened via Get.toNamed (not inside IndexedStack),
-    // it is safe to focus after the first frame.
     WidgetsBinding.instance.addObserver(this);
 
-    // Sync controller's reactive value → text field (e.g. suggestion tap)
+
     ever(_controller.searchQuery, (String val) {
       if (_textController.text != val) {
         _textController.text = val;
@@ -78,8 +64,6 @@ class SearchViewsState extends State<SearchViews>
     super.dispose();
   }
 
-  // ─── Helpers ─────────────────────────────────────────────────────────────
-
   void _onClearTapped() {
     _textController.clear();
     _controller.clearSearch();
@@ -89,37 +73,28 @@ class SearchViewsState extends State<SearchViews>
 
   void _onSuggestionTapped(String text) {
     _controller.selectSuggestion(text);
-    // Dismiss suggestion list, keep keyboard for further edits
     main.focusNode.requestFocus();
   }
 
-  // ─── Build ───────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      // ✅ resizeToAvoidBottomInset true (default) keeps scroll content
-      // above the keyboard properly
       resizeToAvoidBottomInset: true,
       body: CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
-          // ── Search App Bar ───────────────────────────────────────────────
           SliverAppBar(
             pinned: true,
             floating: true,
             backgroundColor: Colors.black,
             elevation: 0,
-            // leading: IconButton(
-            //   onPressed: helper_code.helper,
-            //   icon: const Icon(CupertinoIcons.back, color: Colors.white),
-            // ),
+
             title: _SearchBar(
               textController: _textController,
               focusNode: main.focusNode,
               onChanged: (value) {
-                // Write to reactive observable → debounce fires
                 _controller.searchQuery.value = value;
               },
               onClear: _onClearTapped,

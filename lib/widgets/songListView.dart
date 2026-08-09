@@ -30,6 +30,7 @@ class SongListViews extends StatelessWidget {
     return ListView.builder(
         shrinkWrap: true,
         physics: NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 200),
         itemCount: songs.length,
         itemBuilder: (context, index) {
           final playlist_songs = songs[index];

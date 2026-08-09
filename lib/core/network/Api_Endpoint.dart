@@ -15,6 +15,10 @@ class Api_Endpoint {
   static const post_fcm_token = '/notification/fcm-token/';
   static const quick_song = '/songs_app/demo_recommantation_song/';
 
+  // update playlist
+  static String update_playlist(int id){
+    return "/songs_app/playlist_edit_views/$id/";
+  }
 
   // search api
   static String search_Song(String search) {

@@ -51,14 +51,17 @@ class ActionRegistry {
       icon: Icons.playlist_play,
       isVisible: (ctx) =>
           ctx.entityType == EntityType.playlist ||
-          ctx.page == PageContext.album || ctx.entityType == EntityType.like,
+          ctx.page == PageContext.album ||
+          ctx.entityType == EntityType.like,
       onExecute: (ctx) async {
-
         final controller = Get.find<get_current_song>();
 
         final songs = extractSongs(ctx.entity);
-
-        controller.autoplayNextDataType(songs, 0);
+        if(songs.isNotEmpty){
+          controller.autoplayNextDataType(songs, 0);
+        }else{
+          showGlobalMessage("please add the song");
+        }
 
         Get.back();
       },
@@ -69,7 +72,6 @@ class ActionRegistry {
       icon: Icons.queue_music,
       isVisible: (ctx) => ctx.entityType != EntityType.artist,
       onExecute: (ctx) async {
-
         final controller = Get.find<get_current_song>();
 
         final songs = extractSongs(ctx.entity);
@@ -87,7 +89,6 @@ class ActionRegistry {
           ctx.entityType != EntityType.artist &&
           ctx.entityType != EntityType.song,
       onExecute: (ctx) async {
-
         final songs = extractSongs(ctx.entity);
 
         Get.back();
@@ -349,13 +350,20 @@ class ActionRegistry {
         final song =
             ctx.entity is Album ? ctx.entity.songAlbum ?? [] : ctx.entity;
         Get.back();
-        if (ctx.page == PageContext.queue) {
-          //todo use the issongfilter to switch queue and recomemntation song
-          controller.autoplayNextDataType(song, ctx.songIndex ?? -1,true);
-        } else if (ctx.entityType == EntityType.album) {
-          controller.autoplayNextDataType(song, 0,);
+        if (song != null) {
+          if (ctx.page == PageContext.queue) {
+            //todo use the issongfilter to switch queue and recomemntation song
+            controller.autoplayNextDataType(song, ctx.songIndex ?? -1, true);
+          } else if (ctx.entityType == EntityType.album) {
+            controller.autoplayNextDataType(
+              song,
+              0,
+            );
+          } else {
+            controller.autoplayNextDataType(song, -1);
+          }
         } else {
-          controller.autoplayNextDataType(song, -1);
+          showGlobalMessage("please select the song");
         }
       },
     ),
@@ -412,8 +420,8 @@ class ActionRegistry {
       onExecute: (ctx) async {},
     ),
   ];
-  static List<Song> extractSongs(dynamic entity) {
 
+  static List<Song> extractSongs(dynamic entity) {
     if (entity is Album) {
       return entity.songAlbum ?? <Song>[];
     }
@@ -423,15 +431,11 @@ class ActionRegistry {
     }
 
     if (entity is RxList<LikeModel>) {
-      return entity
-          .map<Song>((item) => item.song!)
-          .toList();
+      return entity.map<Song>((item) => item.song!).toList();
     }
 
     if (entity is List<LikeModel>) {
-      return entity
-          .map<Song>((item) => item.song!)
-          .toList();
+      return entity.map<Song>((item) => item.song!).toList();
     }
 
     if (entity is Song) {
@@ -472,7 +476,10 @@ class BottomSheetHeaderMapper {
       case EntityType.like:
         final user = Get.find<user_details_controller>();
         final like = ctx.entity as RxList<LikeModel>;
-        return BottomSheetHeader(title: "Liked music", coverImage: "",subtitle: "${user.user.value!.userName} . ${like.length}");
+        return BottomSheetHeader(
+            title: "Liked music",
+            coverImage: "",
+            subtitle: "${user.user.value!.userName} . ${like.length}");
       default:
         return BottomSheetHeader(title: "", coverImage: "");
     }

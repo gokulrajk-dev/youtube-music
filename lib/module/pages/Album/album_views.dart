@@ -12,6 +12,7 @@ import '../../../widgets/songListView.dart';
 import '../Artist/artist_controller.dart';
 import '../globle_bottom_sheet/globle_bottom_sheet_views.dart';
 import '../like_page/like_views.dart';
+import '../main_home_page/main_home_page_controller.dart';
 
 class Album_Views extends GetView<Album_Controller> {
   final get_current_song song = Get.find<get_current_song>();
@@ -56,9 +57,11 @@ class Album_Views extends GetView<Album_Controller> {
           children: [
             GestureDetector(
               onTap: () {
+                final mainPage = Get.find<Main_Home_Page_Controller>();
                 artist_song
                     .retrive_artist_with_song(albumSong.artists!.first.id);
-                Get.toNamed(App_route.artist_page, id: 1);
+                final naviId = NavHelper.getNavId(mainPage.current_index.value);
+                Get.toNamed(App_route.artist_page, id: naviId);
               },
               child: Container(
                 color: Colors.transparent,
@@ -203,9 +206,6 @@ class Album_Views extends GetView<Album_Controller> {
                 Get.toNamed(App_route.full_screen_media_player_page);
               },
             ),
-            Container(
-              height: 100,
-            )
           ],
         );
       }),

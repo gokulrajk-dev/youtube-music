@@ -74,7 +74,7 @@ void showGlobalMessage(String message, [String page = ""]) {
                     Get.toNamed(App_route.like_page, id: naviId);
                   }
                 },
-                child: Text("Like Music"));
+                child: Text("Like Music",style: TextStyle(color: Colors.white),));
           })
       ],
     ),
@@ -83,7 +83,7 @@ void showGlobalMessage(String message, [String page = ""]) {
     margin: const EdgeInsets.only(
       left: 12,
       right: 12,
-      bottom: 80,
+      bottom: 170,
     ),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(10),

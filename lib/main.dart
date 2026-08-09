@@ -1,14 +1,11 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:youtube_music/route/app_route.dart';
 import 'package:youtube_music/services/audio_helper/audio_helper.dart';
 import 'package:youtube_music/services/auth_service.dart';
-import 'package:youtube_music/services/notification_service/notification_service.dart';
-
 import 'firebase_options.dart';
 
 late final MyAudioController audioHandler;

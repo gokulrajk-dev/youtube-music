@@ -365,10 +365,6 @@ class Artist_Views extends GetView<Artist_Controller> {
                 },
               ),
             ),
-
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 200),
-            ),
           ],
         );
       }),
