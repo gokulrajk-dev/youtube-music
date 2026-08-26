@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:youtube_music/data/data_module/filterMix.dart';
 import 'package:youtube_music/data/data_module/genre.dart';
+import 'package:youtube_music/data/user_respository/filter_mix_respository.dart';
 import 'package:youtube_music/data/user_respository/genre_respository.dart';
 import 'package:youtube_music/data/user_respository/song_respository.dart';
 import 'package:youtube_music/route/app_route.dart';
@@ -15,9 +17,13 @@ import '../../main_home_page/full_screen_media_player/full_screen_player_control
 class get_all_song_controller extends base_controller {
   final Song_Repository song_repository = Song_Repository();
   final Genre_crud genre_crud = Genre_crud();
+  final filterMix filtercrud = filterMix();
 
   final RxList<Song> songs = <Song>[].obs;
   final RxList<Genre> genres = <Genre>[].obs;
+  final RxList<Filtermix> FullMix = <Filtermix>[].obs;
+  final RxList<Filtermix> findFullMix = <Filtermix>[].obs;
+  final currentIndex = (-1).obs;
 
   late WebSocketChannel channel;
 
@@ -26,6 +32,7 @@ class get_all_song_controller extends base_controller {
     super.onInit();
     await get_all_songs();
     await get_all_Genre();
+    await get_all_Mix();
     connectSocket();
   }
 
@@ -99,6 +106,42 @@ class get_all_song_controller extends base_controller {
       get_isloading(false);
     }
   }
+  Future<void> get_all_Mix() async {
+    try {
+      get_isloading(true);
+      noerror();
+      final result = await filtercrud.get_filterMix();
+      FullMix.value = result;
+    } catch (e) {
+      get_error(e.toString());
+    } finally {
+      get_isloading(false);
+    }
+  }
+
+  void indexChange(int index,String mix) async{
+    if(index == currentIndex.value) {
+      currentIndex.value=-1;
+      return;
+    };
+    currentIndex.value = index;
+    await get_all_findMix(mix);
+  }
+
+  Future<void> get_all_findMix(String mix) async {
+    try {
+      get_isloading(true);
+      noerror();
+      final result = await filtercrud.get_findFilterMix(mix);
+      findFullMix.value = result;
+      print("mix call $findFullMix");
+    } catch (e) {
+      get_error(e.toString());
+    } finally {
+      get_isloading(false);
+    }
+  }
+
 }
 
 class get_current_song extends base_controller {
@@ -277,3 +320,5 @@ class get_current_song extends base_controller {
     currentIndex.value = currentSong;
   }
 }
+
+

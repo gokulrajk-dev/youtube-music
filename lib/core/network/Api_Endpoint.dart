@@ -14,6 +14,8 @@ class Api_Endpoint {
   static const get_genre = '/songs_app/genre_views/';
   static const post_fcm_token = '/notification/fcm-token/';
   static const quick_song = '/songs_app/demo_recommantation_song/';
+  static const filter_mix = '/songs_app/filtermix_views/';
+
 
   // update playlist
   static String update_playlist(int id){
@@ -60,4 +62,15 @@ class Api_Endpoint {
   static String get_artist_song(int ArtistId) {
     return '${get_artist}$ArtistId/';
   }
+
+//   retrieve the filtermix
+  static String find_filter_mix(String Mix) {
+   return '/songs_app/filtermix_views/?filter_name=$Mix';
+  }
+
+//   mix
+  static String ret_mix(int id) {
+    return '/songs_app/Mix_views/$id/';
+  }
+
 }

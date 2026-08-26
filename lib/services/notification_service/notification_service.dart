@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,15 +29,23 @@ class FirebaseNotificationService {
         return;
       }
 
-      token = await _messaging.getToken();
+      if (kIsWeb) {
+        token = await _messaging.getToken(
+          vapidKey: "BNO0blgChwDDpITEZFOksZ8uYP5-DBpKxY_nQobGHcwGzR8eP0bCXInsuYLGiMzsCtC-ARF1mfggBDQb4WaOHvU",
+        );
+      } else {
+        token = await _messaging.getToken();
+      }
 
       if (token != null) {
         final status = await user_respository.postFcmToken(token!);
         if (status == 200) {
           await prefs.setBool(_fcmDoneKey, true);
           Get.snackbar("Success", "Notifications enabled");
+
         }
       }
+      print('fcm token $token');
     } catch (e) {
       print("the error in the init notification : ${e.toString()}");
     }

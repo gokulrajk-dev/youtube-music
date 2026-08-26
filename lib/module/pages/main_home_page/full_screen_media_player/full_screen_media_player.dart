@@ -555,16 +555,16 @@ class _List_songState extends State<List_song> {
   @override
   void initState() {
     current_song.isReordering.value = true;
-    ever(current_song.current_song, (newSong) async {
-      if (newSong != null) {
+    // ever(current_song.current_song, (newSong) async {
+    //   if (newSong != null) {
         if (music_player.isRecom.value) {
           music_player.get_all_songsFilter('',
               current_song.current_song.value!.genre!.first.genreName ?? "");
         } else {
           music_player.songsFilter.clear();
         }
-      }
-    });
+      // }
+    // });
     super.initState();
   }
 

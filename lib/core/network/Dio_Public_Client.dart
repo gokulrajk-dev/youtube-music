@@ -10,6 +10,9 @@ class Dio_public_client {
 
   Dio_public_client._internal() {
     dio = Dio(BaseOptions(
+        // headers: {
+        //   'ngrok-skip-browser-warning': 'true',
+        // },
         baseUrl: dotenv.env['API_BASE_URL']!,
         responseType: ResponseType.json,
         connectTimeout: Duration(seconds: 10),

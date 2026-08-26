@@ -257,6 +257,11 @@ class ContextBottomSheet extends StatelessWidget {
   Widget build(BuildContext contextUI) {
     final actions = ActionResolver.resolve(context);
     final comAction = ActionResolver.resolveCom(context);
+
+    print("ENTITY TYPE: ${context.entityType}");
+    print("PAGE: ${context.page}");
+    print("COM ACTIONS: ${comAction.map((e) => e.title).toList()}");
+    print("ALL ACTIONS: ${actions.map((e) => e.title).toList()}");
     final header = BottomSheetHeaderMapper.map(context);
     final song = context.entity;
     return SafeArea(
@@ -503,8 +508,16 @@ class _showPlaylistBottomSheetState extends State<showPlaylistBottomSheet> {
                     await playlist_song.autoAddedSongToPlaylist(
                         playlist.id, widget.songId, "post");
                   },
-                  leading: playlist.playlistcoverimage == ''
-                      ? Image.network(playlist.playlistcoverimage ?? "")
+                  leading: playlist.playlistcoverimage != ''
+                      ? Container(
+                          decoration: BoxDecoration(
+                              border:
+                                  Border.all(color: Colors.white, width: 0.5)),
+                          width: 55,
+                          height: 55,
+                          child: Image.network(
+                            playlist.playlistcoverimage ?? "",fit: BoxFit.cover,
+                          ))
                       : Container(
                           decoration: BoxDecoration(
                               border:

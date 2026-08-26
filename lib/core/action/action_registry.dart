@@ -9,6 +9,7 @@ import 'package:youtube_music/data/data_module/playlist.dart';
 import 'package:youtube_music/data/data_module/song_module.dart';
 import 'package:youtube_music/module/pages/home/controllers/user_data_controller.dart';
 
+import '../../data/data_module/Mix.dart';
 import '../../module/pages/Album/album_controller.dart';
 import '../../module/pages/Artist/artist_controller.dart';
 import '../../module/pages/globle_bottom_sheet/globle_bottom_sheet_views.dart';
@@ -57,9 +58,9 @@ class ActionRegistry {
         final controller = Get.find<get_current_song>();
 
         final songs = extractSongs(ctx.entity);
-        if(songs.isNotEmpty){
+        if (songs.isNotEmpty) {
           controller.autoplayNextDataType(songs, 0);
-        }else{
+        } else {
           showGlobalMessage("please add the song");
         }
 
@@ -343,18 +344,23 @@ class ActionRegistry {
       icon: Icons.playlist_play,
       isVisible: (ctx) =>
           ctx.entityType == EntityType.song ||
+          ctx.entityType == EntityType.mix ||
           (ctx.entityType == EntityType.album &&
               ctx.entityType != EntityType.playlist),
       onExecute: (ctx) async {
         final controller = Get.find<get_current_song>();
-        final song =
-            ctx.entity is Album ? ctx.entity.songAlbum ?? [] : ctx.entity;
+        final song = ctx.entity is Album
+            ? ctx.entity.songAlbum ?? []
+            : ctx.entity is Mix
+                ? ctx.entity.song ?? []
+                : ctx.entity;
         Get.back();
         if (song != null) {
           if (ctx.page == PageContext.queue) {
             //todo use the issongfilter to switch queue and recomemntation song
             controller.autoplayNextDataType(song, ctx.songIndex ?? -1, true);
-          } else if (ctx.entityType == EntityType.album) {
+          } else if (ctx.entityType == EntityType.album ||
+              ctx.entityType == EntityType.mix) {
             controller.autoplayNextDataType(
               song,
               0,
@@ -371,7 +377,9 @@ class ActionRegistry {
       id: ActionId.saveToLibrary,
       title: "Saved",
       icon: CupertinoIcons.bookmark,
-      isVisible: (ctx) => ctx.entityType == EntityType.album,
+      isVisible: (ctx) =>
+          ctx.entityType == EntityType.album ||
+          ctx.entityType == EntityType.mix,
       onExecute: (ctx) async {},
     ),
     ActionItem(
@@ -426,6 +434,10 @@ class ActionRegistry {
       return entity.songAlbum ?? <Song>[];
     }
 
+    if (entity is Mix) {
+      return entity.song ?? <Song>[];
+    }
+
     if (entity is Playlist) {
       return entity.songs ?? <Song>[];
     }
@@ -473,6 +485,12 @@ class BottomSheetHeaderMapper {
           title: artists.artistName ?? "",
           coverImage: artists.artistImage ?? "",
         );
+      case EntityType.mix:
+        final mix = ctx.entity as Mix;
+        return BottomSheetHeader(
+            title: mix.name ?? "",
+            coverImage: mix.image ?? "",
+            subtitle: "${mix.description} . ${mix.song!.length} songs");
       case EntityType.like:
         final user = Get.find<user_details_controller>();
         final like = ctx.entity as RxList<LikeModel>;

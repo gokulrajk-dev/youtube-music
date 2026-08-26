@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -26,8 +27,8 @@ class auth_google_login extends GetxController {
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     clientId:
         "234888009676-8iovn6e2h9p2hdc3upskfu99ssjkjoho.apps.googleusercontent.com",
-    serverClientId:
-        "234888009676-8iovn6e2h9p2hdc3upskfu99ssjkjoho.apps.googleusercontent.com",
+    serverClientId: kIsWeb ? null:
+    "234888009676-hlp60vgbfoeijcsb831sdn4acjn27nfc.apps.googleusercontent.com",
   );
   final _storage = const FlutterSecureStorage();
 
@@ -41,77 +42,53 @@ class auth_google_login extends GetxController {
 
   // Future<void> SignInWithGoogle() async {
   //   try {
-  //     final GoogleSignInAccount? googleuser = await _googleSignIn.signIn();
-  //
-  //     if (googleuser == null) return;
-  //
-  //     final GoogleSignInAuthentication googleauth =
-  //         await googleuser.authentication;
-  //     final idtoken = googleauth.idToken;
-  //
-  //     final response = await http.post(
-  //         Uri.parse("http://10.90.29.17:8000/user_accounts/auth/google/"),
-  //         headers: {"Content-Type": "application/json"},
-  //         body: jsonEncode({"id_token": idtoken}));
-  //
-  //     final data = jsonDecode(response.body);
-  //
-  //     await _storage.write(key: "access", value: data["access"]);
-  //     await _storage.write(key: "refresh", value: data["refresh"]);
-  //
-  //     // final AuthCredential credential = GoogleAuthProvider.credential(
-  //     //     accessToken: googleauth.accessToken, idToken: googleauth.idToken);
-  //     //
-  //     // await _auth.signInWithCredential(credential);
-  //
-  //     Get.offAllNamed(App_route.home_page);
-  //   } catch (e) {
-  //     print('${e.toString()}');
-  //     Get.snackbar("login failed", e.toString());
-  //   }
-  // }
-  // Future<void> SignInWithGoogle() async {
-  //   try {
-  //     final googleuser = await _googleSignIn.signIn();
-  //     if (googleuser == null) return;
+  //     // GoogleSignInAccount? googleuser = await _googleSignIn.signInSilently();
+  //       final googleuser = await _googleSignIn.signIn();
+  //       if (googleuser == null) return;
   //
   //     final googleauth = await googleuser.authentication;
   //     final idtoken = googleauth.idToken;
   //
-  //     final response = await http.post(
-  //       Uri.parse("${Auth_service.ip}/user_accounts/auth/google/"),
-  //       headers: {"Content-Type": "application/json"},
-  //       body: jsonEncode({"google_id_token": idtoken}),
-  //     );
+  //     final data = await user_respository.get_new_login(idtoken!);
   //
-  //     print('${response.body}');
+  //     final newAccess = data['access'];
+  //     print("token credential : $newAccess");
+  //     final newRefresh = data['refresh'];
   //
-  //     if (response.statusCode == 200) {
-  //       final data = jsonDecode(response.body);
-  //       await _storage.write(key: "access", value: data["access"]);
-  //       await _storage.write(key: "refresh", value: data["refresh"]);
-  //       Auth_service.isAuthenticate=true;
-  //       Get.offAllNamed(App_route.home_page);
+  //     await Token_service.set_access_refresh_token(newAccess, newRefresh);
   //
-  //     }
+  //     Auth_service.isAuthenticate = true;
+  //     Get.offAllNamed(App_route.main_home_pages);
   //   } catch (e) {
   //     Get.snackbar("login failed", e.toString());
-  //     Auth_service.isAuthenticate=false;
+  //     Auth_service.isAuthenticate = false;
   //   }
   // }
+
   Future<void> SignInWithGoogle() async {
     try {
-      // GoogleSignInAccount? googleuser = await _googleSignIn.signInSilently();
-      final googleuser = await _googleSignIn.signIn();
-      if (googleuser == null) return;
+      String? idtoken;
 
-      final googleauth = await googleuser.authentication;
-      final idtoken = googleauth.idToken;
+      if (kIsWeb) {
+        // WEB FLOW: use Firebase's popup sign-in directly
+        GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        final userCredential = await _auth.signInWithPopup(googleProvider);
+        final credential = userCredential.credential as OAuthCredential?;
+        idtoken = credential?.idToken;
+
+        if (idtoken == null) throw Exception("No ID token returned from Google");
+      } else {
+        // MOBILE FLOW: your existing code
+        final googleuser = await _googleSignIn.signIn();
+        if (googleuser == null) return;
+
+        final googleauth = await googleuser.authentication;
+        idtoken = googleauth.idToken;
+      }
 
       final data = await user_respository.get_new_login(idtoken!);
 
       final newAccess = data['access'];
-      print("token credential : $newAccess");
       final newRefresh = data['refresh'];
 
       await Token_service.set_access_refresh_token(newAccess, newRefresh);
@@ -123,20 +100,6 @@ class auth_google_login extends GetxController {
       Auth_service.isAuthenticate = false;
     }
   }
-
-  // Future<void> ftokenPost() async {
-  //   final token = await notificationService.getFCMToken();
-  //
-  //   print("token empt or not $token");
-  //
-  //   if (token != null) {
-  //     final status = await user_respository.postFcmToken(token);
-  //
-  //     if (status == 200) {
-  //       print("FCM Token saved successfully");
-  //     }
-  //   }
-  // }
 
   Future<void> Switch_google_Account() async {
     _googleSignIn.signOut();
@@ -160,6 +123,8 @@ class auth_google_login extends GetxController {
     await playlist_controller.show_user_playlist();
     Get.offAllNamed(App_route.main_home_pages);
   }
+
+
 
   Future<void> signOut() async {
     await _storage.deleteAll();

@@ -12,7 +12,10 @@ class Dio_Private_Client {
   Dio_Private_Client._internal() {
     dio = Dio(BaseOptions(
         baseUrl: dotenv.env['API_BASE_URL']!,
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          // 'ngrok-skip-browser-warning': 'true',
+        },
     ));
     dio.interceptors.add(Auth_Interceptor(dio));
   }

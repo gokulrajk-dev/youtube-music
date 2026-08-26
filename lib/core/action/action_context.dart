@@ -1,4 +1,4 @@
-enum EntityType { song, album, playlist, artist, like }
+enum EntityType { song, album, playlist, artist, like,mix }
 
 enum PageContext {
   home,

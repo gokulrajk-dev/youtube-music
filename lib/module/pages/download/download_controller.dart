@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/animation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query_forked/on_audio_query.dart';
@@ -61,6 +62,11 @@ class download_Controller extends base_controller with GetSingleTickerProviderSt
   }
 
   Future<bool> check_permission() async {
+
+    if(kIsWeb) {
+      return false;
+    }
+
     final permission =
     Platform.isAndroid ? Permission.audio : Permission.storage;
 

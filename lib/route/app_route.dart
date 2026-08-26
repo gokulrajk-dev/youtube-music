@@ -3,6 +3,7 @@ import 'package:youtube_music/module/pages/Album/album_binding.dart';
 import 'package:youtube_music/module/pages/Album/album_views.dart';
 import 'package:youtube_music/module/pages/Artist/artist_binding.dart';
 import 'package:youtube_music/module/pages/Artist/artist_views.dart';
+import 'package:youtube_music/module/pages/Mix_page/mixBindings.dart';
 import 'package:youtube_music/module/pages/explore/explore_binding.dart';
 import 'package:youtube_music/module/pages/explore/explore_views.dart';
 import 'package:youtube_music/module/pages/history/history_binding.dart';
@@ -18,6 +19,7 @@ import 'package:youtube_music/module/pages/shorts/short_views.dart';
 import 'package:youtube_music/route/middleware/auth_guard.dart';
 
 import '../app/binding/init_binding.dart';
+import '../module/pages/Mix_page/mixViews.dart';
 import '../module/pages/Song_search/bindings/search_binding.dart';
 import '../module/pages/Song_search/views/search_views.dart';
 import '../module/pages/download/download_binding.dart';
@@ -51,6 +53,7 @@ class App_route {
   static const history_page = '/history_page';
   static const artist_page = '/artist_page';
   static const search_page ='/search_page';
+  static const findmix ='/mix';
 
   static final route = [
     GetPage(
@@ -118,5 +121,6 @@ class App_route {
         binding: Histroy_Binding()),
     GetPage(name: artist_page, page: () => Artist_Views()),
     GetPage(name: search_page, page: ()=>const SearchViews(),binding: SearchSongBinding()),
+    GetPage(name: findmix, page: ()=> Mix_Views(),binding: mix_binding()),
   ];
 }
