@@ -555,16 +555,7 @@ class _List_songState extends State<List_song> {
   @override
   void initState() {
     current_song.isReordering.value = true;
-    // ever(current_song.current_song, (newSong) async {
-    //   if (newSong != null) {
-        if (music_player.isRecom.value) {
-          music_player.get_all_songsFilter('',
-              current_song.current_song.value!.genre!.first.genreName ?? "");
-        } else {
-          music_player.songsFilter.clear();
-        }
-      // }
-    // });
+    // music_player.inrecentSong();
     super.initState();
   }
 
@@ -804,75 +795,102 @@ class _List_songState extends State<List_song> {
                       inactiveTrackColor: Colors.grey.shade700,
                       onChanged: (value) async {
                         music_player.Recommentation_on_off(value);
-                        if (music_player.isRecom.value) {
-                          await music_player.get_all_songsFilter(
-                              '',
-                              current_song.current_song.value!.genre!.first
-                                      .genreName ??
-                                  "");
-                        } else {
-                          music_player.songsFilter.clear();
-                        }
                       },
                     ),
                   ),
                   const SizedBox(
                     height: 10,
                   ),
-                  SizedBox(
-                    height: 48,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8, right: 5),
-                      child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: controller_song.genres.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(width: 10),
-                          itemBuilder: (context, index) {
-                            final genre = controller_song.genres[index];
-                            final selected_genre =music_player.genreIndex.value==index;
-                            return GestureDetector(
-                              onTap: () async {
-                                music_player.changeGenreIndex(index);
-                                if (music_player.isRecom.value) {
-                                  await music_player.get_all_songsFilter(
-                                      '', genre.genreName ?? "");
-                                } else {
-                                  music_player.songsFilter.clear();
+                  music_player.genres.isEmpty
+                      ? SizedBox.shrink()
+                      : SizedBox(
+                          height: 48,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 8, right: 5),
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: music_player.genres.length + 1,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 10),
+                              itemBuilder: (context, index) {
+                                if (index == 0) {
+                                  final selected_genre =
+                                      music_player.genreIndex.value == -1;
+
+                                  return GestureDetector(
+                                    onTap: () async {
+                                     await music_player.changeGenreIndex(
+                                          -1, "All");
+                                    },
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 250),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 18,
+                                        vertical: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: selected_genre
+                                            ? Colors.white
+                                            : const Color(0xff2E2E2E),
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          "All",
+                                          style: TextStyle(
+                                            color: selected_genre
+                                                ? Colors.black
+                                                : Colors.white,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
                                 }
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 250),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: selected_genre
-                                      ? Colors.white
-                                      : const Color(0xff2E2E2E),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    genre.genreName ?? "",
-                                    style: TextStyle(
+
+                                final genre = music_player.genres[index - 1];
+                                final genreIndex = index - 1;
+                                final selected_genre =
+                                    music_player.genreIndex.value == genreIndex;
+                                return GestureDetector(
+                                  onTap: () async {
+                                    music_player.changeGenreIndex(
+                                        genreIndex, genre.genreName ?? "");
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 250),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
                                       color: selected_genre
-                                          ? Colors.black
-                                          : Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
+                                          ? Colors.white
+                                          : const Color(0xff2E2E2E),
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        genre.genreName ?? "",
+                                        style: TextStyle(
+                                          color: selected_genre
+                                              ? Colors.black
+                                              : Colors.white,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            );
-                          },
+                                );
+                              },
+                            ),
+                          ),
                         ),
-
-                    ),
-                  ),
                   const SizedBox(
                     height: 10,
                   ),
@@ -925,7 +943,7 @@ class _List_songState extends State<List_song> {
                                   ),
                                   onDismissed: (_) {
                                     //todo use the isSongFilter to switch queue and recommendation song
-                                    current_song.dismissQueue(index,true);
+                                    current_song.dismissQueue(index, true);
                                   },
                                   key: ValueKey(
                                       'dismiss_${songss.id}_${index}_${songss.hashCode}'),

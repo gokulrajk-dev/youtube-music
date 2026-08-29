@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:youtube_music/core/base/base_controller.dart';
 import 'package:youtube_music/data/user_respository/user_history_respository.dart';
 import 'package:youtube_music/module/pages/home/controllers/all_song_controller.dart';
 import 'package:youtube_music/services/audio_helper/audio_helper.dart';
 
+import '../../../../data/data_module/genre.dart';
 import '../../../../data/data_module/song_module.dart';
+import '../../../../data/user_respository/genre_respository.dart';
 import '../../../../data/user_respository/song_respository.dart';
 
 enum direction { left, right }
@@ -69,13 +72,18 @@ class full_screen_media_player_controller extends base_controller
   Timer? _seekOverlayTimer;
   final seekDirection = direction.left.obs;
   final RxList<Song> songsFilter = <Song>[].obs;
+  final RxList<Song> recently_song = <Song>[].obs;
   final Song_Repository song_repository = Song_Repository();
   final isRecom = false.obs;
-  final genreIndex = 0.obs;
+  final genreIndex = (-1).obs;
+  final RxList<Genre> genres = <Genre>[].obs;
+  final Genre_crud genre_crud = Genre_crud();
+
 
   @override
   void onInit() {
     super.onInit();
+
     pageControllerMini = PageController(
       initialPage: song.currentIndex.value,
       viewportFraction: 1,
@@ -147,6 +155,27 @@ class full_screen_media_player_controller extends base_controller
     });
 
     pauseForDevelopment();
+    initializeData();
+  }
+
+  Future<void> initializeData() async {
+    await loadRecommendation();
+    await inrecentSong();
+  }
+
+  Future<void> loadRecommendation() async {
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    isRecom.value = pref.getBool('recom') ?? false;
+  }
+
+  Future<void> inrecentSong() async{
+    if (isRecom.value) {
+      await get_all_Genre();
+      await get_all_recentlySongs();
+    } else {
+      songsFilter.clear();
+      genres.clear();
+    }
   }
 
   @override
@@ -331,6 +360,8 @@ class full_screen_media_player_controller extends base_controller
     }
   }
 
+
+
   // recommendation code
   Future<void> get_all_songsFilter(String language, String genre) async {
     try {
@@ -345,11 +376,57 @@ class full_screen_media_player_controller extends base_controller
     }
   }
 
-  void Recommentation_on_off(bool value) {
-    isRecom.value = value;
+  Future<void> get_all_Genre() async {
+    try {
+      get_isloading(true);
+      noerror();
+      final result = await genre_crud.get_genre_list();
+      genres.value = result;
+
+    } catch (e) {
+      get_error(e.toString());
+    } finally {
+      get_isloading(false);
+    }
   }
 
-  void changeGenreIndex(int index) {
+  Future<void> get_all_recentlySongs() async {
+    try {
+      get_isloading(true);
+      noerror();
+      final result = await song_repository.get_all_song();
+      songsFilter.value = result;
+    } catch (e) {
+      get_error(e.toString());
+    } finally {
+      get_isloading(false);
+    }
+  }
+
+  void Recommentation_on_off(bool value) async {
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    isRecom.value = value;
+    await pref.setBool('recom',value);
+    await inrecentSong();
+  }
+
+  Future<void> changeGenreIndex(int index, String genreName) async {
+    if (genreIndex.value == index || genreName == 'All') {
+      genreIndex.value = -1;
+      await get_all_recentlySongs();
+      print('Selected genre index: ${genreIndex.value}');
+      return;
+    }
+
+    // Select new genre
     genreIndex.value = index;
+
+    if (isRecom.value) {
+      await get_all_songsFilter('', genreName);
+    } else {
+      songsFilter.clear();
+    }
+
+    print('Selected genre index: ${genreIndex.value}');
   }
 }

@@ -16,11 +16,11 @@ import '../../main_home_page/full_screen_media_player/full_screen_player_control
 
 class get_all_song_controller extends base_controller {
   final Song_Repository song_repository = Song_Repository();
-  final Genre_crud genre_crud = Genre_crud();
+
   final filterMix filtercrud = filterMix();
 
   final RxList<Song> songs = <Song>[].obs;
-  final RxList<Genre> genres = <Genre>[].obs;
+
   final RxList<Filtermix> FullMix = <Filtermix>[].obs;
   final RxList<Filtermix> findFullMix = <Filtermix>[].obs;
   final currentIndex = (-1).obs;
@@ -31,7 +31,6 @@ class get_all_song_controller extends base_controller {
   void onInit() async {
     super.onInit();
     await get_all_songs();
-    await get_all_Genre();
     await get_all_Mix();
     connectSocket();
   }
@@ -94,18 +93,7 @@ class get_all_song_controller extends base_controller {
     }
   }
 
-  Future<void> get_all_Genre() async {
-    try {
-      get_isloading(true);
-      noerror();
-      final result = await genre_crud.get_genre_list();
-      genres.value = result;
-    } catch (e) {
-      get_error(e.toString());
-    } finally {
-      get_isloading(false);
-    }
-  }
+
   Future<void> get_all_Mix() async {
     try {
       get_isloading(true);

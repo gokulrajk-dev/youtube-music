@@ -229,7 +229,7 @@ class _home_pageState extends State<home_page> {
 
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 100,
+                  height: 420,
                   child: Obx(() {
                     if (controller_song.is_loading.value) {
                       return const Center(
@@ -247,137 +247,149 @@ class _home_pageState extends State<home_page> {
                     }
 
                     return PageView.builder(
-                      itemCount: controller_song.songs.length,
-                      controller: PageController(viewportFraction: 1),
+                      itemCount: (controller_song.songs.length / 4).ceil(),
+                      controller: PageController(viewportFraction: 0.92),
                       itemBuilder: (context, index) {
-                        final song = controller_song.songs[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          child: GestureDetector(
-                            onTap: () {
-                              pick_current_song.autoSongType(song, 0);
-                              Get.toNamed(
-                                  App_route.full_screen_media_player_page);
-                            },
-                            onLongPress: () {
-                              Get.bottomSheet(
-                                elevation: 5,
-                                DraggableScrollableSheet(builder:
-                                    (BuildContext context,
-                                        ScrollController scrollController) {
-                                  return ContextBottomSheet(
-                                      controllers: scrollController,
-                                      context: ActionContext(
-                                          entityType: EntityType.song,
-                                          entity: song,
-                                          page: PageContext.home,
-                                          isOwner: true,
-                                          isSaved: false));
-                                }),
-                                isScrollControlled: true,
-                              );
-                            },
-                            child: Container(
+                        final startIndex = index * 4;
+                        final endIndex = (startIndex + 4)
+                            .clamp(0, controller_song.songs.length);
+                        final pageSongs =
+                            controller_song.songs.sublist(startIndex, endIndex);
+                        // final song = controller_song.songs[index];
+                        return Column(
+                          children: pageSongs.map((song) {
+                            return Padding(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _kCard,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                    color: Colors.white.withOpacity(0.07),
-                                    width: 0.5),
-                              ),
-                              child: Row(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: CachedNetworkImage(
-                                      imageUrl: song.coverImage ?? '',
-                                      // httpHeaders: {
-                                      //   'ngrok-skip-browser-warning': 'true'
-                                      // },
-                                      height: 66,
-                                      width: 66,
-                                      placeholder: (context, url) => Container(
-                                        height: 66,
-                                        width: 66,
-                                        color: const Color(0xFF1E1040),
-                                      ),
-                                      errorWidget: (context, url, error) =>
-                                          Container(
-                                        height: 66,
-                                        width: 66,
-                                        color: const Color(0xFF1E1040),
-                                        child: const Icon(
-                                            Icons.music_note_rounded,
-                                            color: _kAccent),
-                                      ),
-                                      fit: BoxFit.cover,
-                                    ),
+                                  horizontal: 16, vertical: 8),
+                              child: GestureDetector(
+                                onTap: () {
+                                  pick_current_song.autoSongType(song, 0);
+                                  Get.toNamed(
+                                      App_route.full_screen_media_player_page);
+                                },
+                                onLongPress: () {
+                                  Get.bottomSheet(
+                                    elevation: 5,
+                                    DraggableScrollableSheet(builder:
+                                        (BuildContext context,
+                                            ScrollController scrollController) {
+                                      return ContextBottomSheet(
+                                          controllers: scrollController,
+                                          context: ActionContext(
+                                              entityType: EntityType.song,
+                                              entity: song,
+                                              page: PageContext.home,
+                                              isOwner: true,
+                                              isSaved: false));
+                                    }),
+                                    isScrollControlled: true,
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: _kCard,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                        color: Colors.white.withOpacity(0.07),
+                                        width: 0.5),
                                   ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          song.title ?? "unknown",
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w700,
-                                              color: _kText),
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: CachedNetworkImage(
+                                          imageUrl: song.coverImage ?? '',
+                                          // httpHeaders: {
+                                          //   'ngrok-skip-browser-warning': 'true'
+                                          // },
+                                          height: 66,
+                                          width: 66,
+                                          placeholder: (context, url) =>
+                                              Container(
+                                            height: 66,
+                                            width: 66,
+                                            color: const Color(0xFF1E1040),
+                                          ),
+                                          errorWidget: (context, url, error) =>
+                                              Container(
+                                            height: 66,
+                                            width: 66,
+                                            color: const Color(0xFF1E1040),
+                                            child: const Icon(
+                                                Icons.music_note_rounded,
+                                                color: _kAccent),
+                                          ),
+                                          fit: BoxFit.cover,
                                         ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          song.artist!
-                                              .map(
-                                                  (artist) => artist.artistName)
-                                              .join(','),
-                                          overflow: TextOverflow.ellipsis,
-                                          maxLines: 1,
-                                          softWrap: true,
-                                          style: TextStyle(
-                                              color: _kText.withOpacity(0.40),
-                                              fontSize: 12),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              song.title ?? "unknown",
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: _kText),
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              song.artist!
+                                                  .map((artist) =>
+                                                      artist.artistName)
+                                                  .join(','),
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                              softWrap: true,
+                                              style: TextStyle(
+                                                  color:
+                                                      _kText.withOpacity(0.40),
+                                                  fontSize: 12),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () {
+                                          Get.bottomSheet(
+                                            elevation: 5,
+                                            DraggableScrollableSheet(builder:
+                                                (BuildContext context,
+                                                    ScrollController
+                                                        scrollController) {
+                                              return ContextBottomSheet(
+                                                  controllers: scrollController,
+                                                  context: ActionContext(
+                                                      entityType:
+                                                          EntityType.song,
+                                                      entity: song,
+                                                      page: PageContext.home,
+                                                      isOwner: true,
+                                                      isSaved: false));
+                                            }),
+                                            isScrollControlled: true,
+                                          );
+                                        },
+                                        icon: Icon(
+                                          Icons.more_vert_rounded,
+                                          color: _kText.withOpacity(0.35),
+                                        ),
+                                      )
+                                    ],
                                   ),
-                                  IconButton(
-                                    onPressed: () {
-                                      Get.bottomSheet(
-                                        elevation: 5,
-                                        DraggableScrollableSheet(builder:
-                                            (BuildContext context,
-                                                ScrollController
-                                                    scrollController) {
-                                          return ContextBottomSheet(
-                                              controllers: scrollController,
-                                              context: ActionContext(
-                                                  entityType: EntityType.song,
-                                                  entity: song,
-                                                  page: PageContext.home,
-                                                  isOwner: true,
-                                                  isSaved: false));
-                                        }),
-                                        isScrollControlled: true,
-                                      );
-                                    },
-                                    icon: Icon(
-                                      Icons.more_vert_rounded,
-                                      color: _kText.withOpacity(0.35),
-                                    ),
-                                  )
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          }).toList(),
                         );
                       },
                     );
@@ -747,8 +759,8 @@ class _home_pageState extends State<home_page> {
                                   isScrollControlled: true,
                                 );
                               },
-                              onTap: ()  {
-                                 mix_con.retrive_find_mix(mix.id);
+                              onTap: () {
+                                mix_con.retrive_find_mix(mix.id);
                                 Get.toNamed(App_route.findmix, id: 1);
                               },
                               child: Column(
